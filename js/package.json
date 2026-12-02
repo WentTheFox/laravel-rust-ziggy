@@ -1,0 +1,54 @@
+{
+    "name": "@went.tf/laravel-rust-ziggy",
+    "version": "0.0.0",
+    "description": "Frontend half of laravel-rust-ziggy: a route() helper that builds URLs from the named routes a Laravel for Rust app shares, with typed names and parameters, for Vue and React through Inertia",
+    "license": "MIT",
+    "homepage": "https://github.com/WentTheFox/laravel-rust-ziggy#readme",
+    "bugs": "https://github.com/WentTheFox/laravel-rust-ziggy/issues",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/WentTheFox/laravel-rust-ziggy.git",
+        "directory": "js"
+    },
+    "keywords": ["ziggy", "routes", "inertia", "vue", "laravel", "typescript"],
+    "type": "module",
+    "sideEffects": false,
+    "engines": {
+        "node": ">=24"
+    },
+    "files": ["dist"],
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./inertia/vue": {
+            "types": "./dist/inertia-vue.d.ts",
+            "default": "./dist/inertia-vue.js"
+        }
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "types:check": "tsc --noEmit",
+        "test": "vitest run",
+        "types:smoke": "tsc -p types-smoke/tsconfig.json && tsc -p types-smoke/typed/tsconfig.json",
+        "test:coverage": "vitest run --coverage",
+        "prepublishOnly": "pnpm run types:check && pnpm run test:coverage && pnpm run build && pnpm run types:smoke"
+    },
+    "peerDependencies": {
+        "@inertiajs/vue3": ">=2"
+    },
+    "peerDependenciesMeta": {
+        "@inertiajs/vue3": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "@inertiajs/vue3": "^3.11.0",
+        "@types/node": "^22.0.0",
+        "@vitest/coverage-v8": "3.2.7",
+        "typescript": "^5.9.3",
+        "vitest": "^3.2.0",
+        "vue": "^3.5.45"
+    }
+}

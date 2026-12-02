@@ -1,0 +1,5 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": { "noEmit": true, "rootDir": "../..", "paths": { "@went.tf/laravel-rust-ziggy": ["../../src/index.ts"] } },
+    "include": ["consumer.ts", "routes.d.ts"]
+}

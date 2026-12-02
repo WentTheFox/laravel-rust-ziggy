@@ -1,0 +1,24 @@
+[package]
+name = "laravel-rust-ziggy"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Shares a Laravel for Rust app's routes with its JavaScript frontend, like Ziggy does for Laravel: a typed route() helper for Inertia apps"
+license = "MIT"
+repository = "https://github.com/WentTheFox/laravel-rust-ziggy"
+readme = "README.md"
+# An allowlist: the npm package in js/, the workflows and the repo tooling do not belong in the crate
+include = ["/src/**", "/tests/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE"]
+keywords = ["laravel", "routes", "inertia", "ziggy", "typescript"]
+categories = ["web-programming"]
+
+[features]
+# `Routes::from_table`, which reads the routes of a running application (needs the laravel-rust framework)
+laravel = ["dep:laravel-rust"]
+
+[dependencies]
+laravel-rust = { version = "0.1", optional = true }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
