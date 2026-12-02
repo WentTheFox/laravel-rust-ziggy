@@ -1,6 +1,6 @@
 {
     "name": "@went.tf/laravel-rust-ziggy",
-    "version": "0.0.0",
+    "version": "0.1.0",
     "description": "Frontend half of laravel-rust-ziggy: a route() helper that builds URLs from the named routes a Laravel for Rust app shares, with typed names and parameters, for Vue and React through Inertia",
     "license": "MIT",
     "homepage": "https://github.com/WentTheFox/laravel-rust-ziggy#readme",
@@ -10,13 +10,22 @@
         "url": "git+https://github.com/WentTheFox/laravel-rust-ziggy.git",
         "directory": "js"
     },
-    "keywords": ["ziggy", "routes", "inertia", "vue", "laravel", "typescript"],
+    "keywords": [
+        "ziggy",
+        "routes",
+        "inertia",
+        "vue",
+        "laravel",
+        "typescript"
+    ],
     "type": "module",
     "sideEffects": false,
     "engines": {
         "node": ">=24"
     },
-    "files": ["dist"],
+    "files": [
+        "dist"
+    ],
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
