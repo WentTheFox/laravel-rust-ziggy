@@ -38,20 +38,39 @@ route('pages.legal', { language: 'de' }); // /de/legal
 laravel-rust-ziggy = { version = "0.1", features = ["laravel"] }
 ```
 
-Share the routes as an Inertia prop. Leave out routes the browser does not need, such as the framework's own:
+`Routes::from_table(app.routes())` takes the route table of an `Application`. The framework only hands that out from the
+application itself (`Application::routes()`), not from inside a request, so there are two ways to get the routes to the
+browser.
+
+**Generate them** (what [SledgeHammerTime](https://github.com/WentTheFox/SledgeHammerTime) does): a test builds the routes from
+the application, and compares them with a committed JSON file, or rewrites it when you ask. Nothing is shared per page, and
+server-side rendering needs nothing extra.
 
 ```rust
 use laravel_rust_ziggy::Routes;
 
-fn ziggy(app_url: &str) -> Routes {
-    Routes::from_table(laravel::app().routes())
-        .with_url(app_url)
-        .filter(|name| !name.starts_with("laravel."))
+fn shared_routes(app: &Application) -> Routes {
+    // Leave out what the browser has no use for, such as the framework's own routes
+    Routes::from_table(app.routes()).filter(|name| !name.starts_with("laravel."))
 }
 
-// in Inertia::share
-props! { ziggy => ziggy(app_url) }
+#[laravel::test]
+async fn the_routes_are_up_to_date(app: Application) {
+    let json = serde_json::to_string_pretty(&shared_routes(&app)).unwrap() + "\n";
+    // compare with resources/js/ziggy/routes.json, or write it when UPDATE_ZIGGY is set
+}
 ```
+
+```ts
+import { createRoute } from '@went.tf/laravel-rust-ziggy';
+import routes from '@/ziggy/routes.json';
+
+export const route = createRoute(() => ({ url: usePage().props.appUrl, routes: routes.routes }));
+```
+
+**Share them as a prop:** keep the `Routes` value somewhere you can reach it from a request (a `OnceLock` filled when the
+application starts, say) and share it as `ziggy`, which is the prop `@went.tf/laravel-rust-ziggy/inertia/vue` reads. Every
+page then carries the routes.
 
 (Without the `laravel` feature, `Routes::new` takes `Route`s you build yourself.)
 
