@@ -1,5 +1,12 @@
 # laravel-rust-ziggy
 
+[![crates.io](https://img.shields.io/crates/v/laravel-rust-ziggy?logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ziggy)
+[![docs.rs](https://img.shields.io/docsrs/laravel-rust-ziggy?logo=docs.rs&label=docs.rs)](https://docs.rs/laravel-rust-ziggy)
+[![npm](https://img.shields.io/npm/v/%40went.tf%2Flaravel-rust-ziggy?logo=npm&label=npm)](https://www.npmjs.com/package/@went.tf/laravel-rust-ziggy)
+[![CI](https://img.shields.io/github/actions/workflow/status/WentTheFox/laravel-rust-ziggy/ci.yml?branch=main&label=CI)](https://github.com/WentTheFox/laravel-rust-ziggy/actions/workflows/ci.yml)
+[![MSRV](https://img.shields.io/crates/msrv/laravel-rust-ziggy?label=MSRV)](https://crates.io/crates/laravel-rust-ziggy)
+[![License: MIT](https://img.shields.io/crates/l/laravel-rust-ziggy)](LICENSE)
+
 Share a [Laravel for Rust](https://laravel.com/docs/rust) application's routes with its JavaScript frontend, like
 [Ziggy](https://github.com/tighten/ziggy) does for Laravel. The frontend builds URLs from a route's name and its
 parameters, and with the generated declaration a wrong name or a missing parameter fails the type check.
