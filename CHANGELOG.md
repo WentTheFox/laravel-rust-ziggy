@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.2.2...v0.3.0) (2026-12-16)
+
+
+### Features
+
+* ziggy:generate, route filters, current() and default parameters ([32fede1](https://github.com/WentTheFox/laravel-rust-ziggy/commit/32fede110f31306d6ad128b693ee8389a6d1e6c4))
+
 ## [0.2.2](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.2.1...v0.2.2) (2026-12-16)
 
 
