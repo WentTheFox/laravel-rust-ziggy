@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.2.0...v0.2.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* document the npm package in its own readme ([ba6e1d8](https://github.com/WentTheFox/laravel-rust-ziggy/commit/ba6e1d8d3f604e404fb94fa7f7a3fd10bb4ef389))
+
 ## [0.2.0](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.1.0...v0.2.0) (2026-12-16)
 
 
