@@ -20,22 +20,12 @@ The framework identifies a route by the path of its handler, so that is what a r
 module, with dots. `app::http::handlers::users::show` is `users.show`. Handlers that are closures have no stable name and
 are left out, as are routes that are a view or a redirect.
 
-A handler registered on several URIs keeps all of them under one name, and `route()` uses the one the parameters satisfy:
-
-```rust
-route.get("/legal", pages::legal);
-route.get("/{language}/legal", pages::legal);
-```
-
-```ts
-route('pages.legal'); // /legal
-route('pages.legal', { language: 'de' }); // /de/legal
-```
+A handler registered on several URIs keeps all of them under one name.
 
 ## Rust
 
 ```toml
-laravel-rust-ziggy = { version = "0.1", features = ["laravel"] }
+laravel-rust-ziggy = { version = "0.2", features = ["laravel"] }
 ```
 
 `Routes::from_table(app.routes())` takes the route table of an `Application`. The framework only hands that out from the
@@ -61,13 +51,6 @@ async fn the_routes_are_up_to_date(app: Application) {
 }
 ```
 
-```ts
-import { createRoute } from '@went.tf/laravel-rust-ziggy';
-import routes from '@/ziggy/routes.json';
-
-export const route = createRoute(() => ({ url: usePage().props.appUrl, routes: routes.routes }));
-```
-
 **Share them as a prop:** keep the `Routes` value somewhere you can reach it from a request (a `OnceLock` filled when the
 application starts, say) and share it as `ziggy`, which is the prop `@went.tf/laravel-rust-ziggy/inertia/vue` reads. Every
 page then carries the routes.
@@ -85,24 +68,8 @@ std::fs::write("resources/js/types/routes.d.ts", routes.declaration())?;
 
 ## JavaScript
 
-```sh
-pnpm add @went.tf/laravel-rust-ziggy
-```
-
-With Inertia and Vue, `route` reads the `ziggy` page prop:
-
-```ts
-import { route } from '@went.tf/laravel-rust-ziggy/inertia/vue';
-
-route('users.show', { user: 7 }); // /users/7
-route('users.show', { user: 7, tab: 'posts' }); // /users/7?tab=posts
-route('users.show', { user: 7 }, true); // https://example.com/users/7
-```
-
-- Parameters that fill a placeholder (`{user}`, `{year?}`, `{post:slug}`, `{*path}`) go in the path; every other key becomes the
-  query string.
-- A missing required parameter or an unknown name throws, naming the route.
-- Outside Inertia, `createRoute(() => source)` builds the same function around any source of the shared value.
+Installing the npm package and building URLs with `route()`, from a shared prop or from the generated file, is documented with
+the package: [js/README.md](js/README.md).
 
 ## Releases
 
