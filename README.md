@@ -25,46 +25,65 @@ A handler registered on several URIs keeps all of them under one name.
 ## Rust
 
 ```toml
-laravel-rust-ziggy = { version = "0.2", features = ["laravel"] }
+laravel-rust-ziggy = { version = "0.3", features = ["laravel"] }
 ```
 
-`Routes::from_table(app.routes())` takes the route table of an `Application`. The framework only hands that out from the
-application itself (`Application::routes()`), not from inside a request, so there are two ways to get the routes to the
-browser.
-
-**Generate them** (what [SledgeHammerTime](https://github.com/WentTheFox/SledgeHammerTime) does): a test builds the routes from
-the application, and compares them with a committed JSON file, or rewrites it when you ask. Nothing is shared per page, and
-server-side rendering needs nothing extra.
+Add the service provider in `src/app.rs`:
 
 ```rust
-use laravel_rust_ziggy::Routes;
+use laravel_rust_ziggy::laravel::ZiggyServiceProvider;
 
-fn shared_routes(app: &Application) -> Routes {
-    // Leave out what the browser has no use for, such as the framework's own routes
-    Routes::from_table(app.routes()).filter(|name| !name.starts_with("laravel."))
-}
-
-#[laravel::test]
-async fn the_routes_are_up_to_date(app: Application) {
-    let json = serde_json::to_string_pretty(&shared_routes(&app)).unwrap() + "\n";
-    // compare with resources/js/ziggy/routes.json, or write it when UPDATE_ZIGGY is set
-}
+Application::configure().with_providers(|providers| {
+    providers.add(ZiggyServiceProvider::new());
+})
 ```
 
-**Share them as a prop:** keep the `Routes` value somewhere you can reach it from a request (a `OnceLock` filled when the
-application starts, say) and share it as `ziggy`, which is the prop `@went.tf/laravel-rust-ziggy/inertia/vue` reads. Every
-page then carries the routes.
+### Generating the routes
 
-(Without the `laravel` feature, `Routes::new` takes `Route`s you build yourself.)
+```sh
+laravel ziggy:generate
+```
 
-### Typed names and parameters
+writes `resources/js/ziggy/routes.json` and `resources/js/types/routes.d.ts`, the TypeScript declaration that makes `route()`
+check names and parameters (include it in your `tsconfig.json`). Commit both, and run `laravel ziggy:generate --check` in CI to
+fail when they are out of date. Nothing is shared per page, and server-side rendering needs nothing extra.
 
-`Routes::declaration()` returns a TypeScript declaration. Write it to a file your `tsconfig.json` includes (a console command or
-a test that compares it to the committed file works well) and regenerate it when the routes change:
+### Configuration
+
+What `config/ziggy.php` does in Ziggy, the `Ziggy` config section does here. Patterns match route names, and `*` stands for any
+characters:
 
 ```rust
-std::fs::write("resources/js/types/routes.d.ts", routes.declaration())?;
+use laravel_rust_ziggy::laravel::Ziggy;
+
+.with_config(|config, _| {
+    let ziggy = config.section_mut::<Ziggy>();
+    ziggy.except = vec!["laravel.*".into(), "internal.*".into()];
+    ziggy.groups.insert("public".into(), vec!["pages.*".into(), "posts.show".into()]);
+    // `ziggy.only`, `ziggy.output` and `ziggy.types` are there too
+})
 ```
+
+### In templates
+
+With the `minijinja` feature, `ziggy_routes()` is the `@routes` directive: it prints the routes as `window.Ziggy`. Give the
+provider the generated file, so a deployed binary does not need it on disk:
+
+```rust
+ZiggyServiceProvider::new().with_routes(include_str!("../resources/js/ziggy/routes.json"))
+```
+
+```html
+{{ ziggy_routes() }}
+{{ ziggy_routes("public") }}
+{{ ziggy_routes(nonce=csp_nonce()) }}
+```
+
+### Without the generated file
+
+`Routes::from_table(app.routes())` is the same value in code, with `only`, `except`, `filter`, `with_url` and `declaration` to
+shape it, for example to share it as an Inertia prop called `ziggy`. Without the `laravel` feature, `Routes::new` takes `Route`s
+you build yourself.
 
 ## JavaScript
 

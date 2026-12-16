@@ -22,6 +22,10 @@
 
 mod declaration;
 mod name;
+mod pattern;
+
+#[cfg(feature = "laravel")]
+pub mod laravel;
 
 use std::collections::BTreeMap;
 
@@ -122,6 +126,26 @@ impl Routes {
         self
     }
 
+    /// Keeps the routes whose name matches one of the patterns, where `*` stands for any characters: `users.*`, `*.show`. No
+    /// patterns keep every route, like an unset `only` in Ziggy.
+    #[must_use]
+    pub fn only<P: AsRef<str>>(self, patterns: impl IntoIterator<Item = P>) -> Self {
+        let patterns: Vec<P> = patterns.into_iter().collect();
+        if patterns.is_empty() {
+            return self;
+        }
+
+        self.filter(|name| pattern::matches_any(&patterns, name))
+    }
+
+    /// Leaves out the routes whose name matches one of the patterns.
+    #[must_use]
+    pub fn except<P: AsRef<str>>(self, patterns: impl IntoIterator<Item = P>) -> Self {
+        let patterns: Vec<P> = patterns.into_iter().collect();
+
+        self.filter(|name| !pattern::matches_any(&patterns, name))
+    }
+
     pub fn get(&self, name: &str) -> Option<&RouteEntry> {
         self.routes.get(name)
     }
@@ -136,7 +160,7 @@ impl Routes {
 #[cfg(feature = "laravel")]
 impl Routes {
     /// The routes of a running application, from `Application::routes()`.
-    pub fn from_table(table: &laravel::routing::RouteTable) -> Self {
+    pub fn from_table(table: &::laravel::routing::RouteTable) -> Self {
         Self::new(table.iter().map(|info| Route {
             handler: info.handler.clone(),
             uri: info.uri.clone(),

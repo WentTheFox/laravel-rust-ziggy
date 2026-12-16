@@ -36,7 +36,28 @@ export type RouteParams<N extends string> = [Registered] extends [never]
       ? Registered[N] & Query
       : never;
 
+/** What `route()` without arguments returns. */
+export interface RouteHelpers {
+    /** The name of the route the current location matches, if any. */
+    current(): RouteName | undefined;
+    /** Whether the current route's name matches `pattern` (`*` stands for any characters) and, if given, has these parameters. */
+    current(pattern: RouteName | (string & {}), params?: Query): boolean;
+    /** Whether a route with this name is shared. */
+    has(name: string): boolean;
+}
+
+export interface RouteOptions {
+    /**
+     * Values for placeholders the caller leaves out, like `URL::defaults()`: `() => ({ language: 'de' })`. They only fill
+     * placeholders and never become query parameters. Passing `null` for a parameter turns its default off for that call.
+     */
+    defaults?: () => Query;
+    /** The path `route().current()` matches against. Defaults to the browser's location. */
+    location?: () => string;
+}
+
 export interface RouteFunction {
+    (): RouteHelpers;
     <N extends RouteName>(
         name: N,
         ...rest: {} extends RouteParams<N> ? [params?: RouteParams<N>, absolute?: boolean] : [params: RouteParams<N>, absolute?: boolean]
@@ -57,6 +78,107 @@ function parse(uri: string): Placeholder[] {
         optional: match[3] === '?',
         wildcard: match[1] === '*',
     }));
+}
+
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function decode(text: string): string {
+    try {
+        return decodeURIComponent(text);
+    } catch {
+        return text;
+    }
+}
+
+/** The parameters `path` gives the URI pattern, or `undefined` when the pattern does not match it. */
+function match(uri: string, path: string): Record<string, string> | undefined {
+    const names: string[] = [];
+    const source = uri
+        .split('/')
+        .filter(Boolean)
+        .map((segment) => {
+            let pattern = '';
+            let end = 0;
+            let optional = false;
+
+            for (const found of segment.matchAll(placeholders)) {
+                pattern += escapeRegExp(segment.slice(end, found.index));
+                pattern += found[1] === '*' ? '(.+)' : '([^/]+)';
+                names.push(found[2] as string);
+                optional = found[3] === '?';
+                end = found.index + found[0].length;
+            }
+            pattern += escapeRegExp(segment.slice(end));
+
+            return optional ? `(?:/${pattern})?` : `/${pattern}`;
+        })
+        .join('');
+    const found = new RegExp(`^${source}/?$`).exec(path);
+    if (!found) {
+        return undefined;
+    }
+
+    return Object.fromEntries(
+        names.flatMap((name, index) => {
+            const value = found[index + 1];
+
+            return value === undefined ? [] : [[name, decode(value)]];
+        }),
+    );
+}
+
+function matchesName(pattern: string, name: string): boolean {
+    return new RegExp(`^${pattern.split('*').map(escapeRegExp).join('.*')}$`).test(name);
+}
+
+function helpers(source: RoutesSource, location: () => string): RouteHelpers {
+    function find() {
+        const path = (location().split(/[?#]/)[0] as string) || '/';
+        let best: { name: string; params: Record<string, string>; placeholders: number } | undefined;
+
+        for (const [name, entry] of Object.entries(source.routes)) {
+            for (const uri of entry.uris) {
+                const params = match(uri, path);
+                // `/about` is more specific than `/{page}`, so the fewest placeholders win
+                if (params && (!best || parse(uri).length < best.placeholders)) {
+                    best = { name, params, placeholders: parse(uri).length };
+                }
+            }
+        }
+
+        return best;
+    }
+
+    function current(): RouteName | undefined;
+    function current(pattern: string, params?: Query): boolean;
+    function current(pattern?: string, params: Query = {}): RouteName | undefined | boolean {
+        const found = find();
+        if (pattern === undefined) {
+            return found?.name as RouteName | undefined;
+        }
+
+        return (
+            found !== undefined &&
+            matchesName(pattern, found.name) &&
+            Object.entries(params).every(([key, value]) => found.params[key] === String(value))
+        );
+    }
+
+    return { current, has: (name) => Object.hasOwn(source.routes, name) };
+}
+
+/** The defaults that fill a placeholder of one of the URIs and that the caller said nothing about. */
+function withDefaults(uris: string[], params: Query, defaults: Query): Query {
+    const names = new Set(uris.flatMap((uri) => parse(uri).map((placeholder) => placeholder.name)));
+    const merged: Query = { ...params };
+
+    for (const [key, value] of Object.entries(defaults)) {
+        if (names.has(key) && params[key] === undefined) {
+            merged[key] = value;
+        }
+    }
+
+    return merged;
 }
 
 const present = (value: ParamValue | ParamValue[] | undefined): boolean => value !== undefined && value !== null && value !== '';
@@ -112,14 +234,21 @@ function queryString(query: Query): string {
  * Parameters that fill a placeholder go in the path (`{user}`, `{year?}`, `{post:slug}`, `{*path}`); the rest become the query
  * string. A name that several URIs share (`/legal` and `/{language}/legal`) uses the one the parameters satisfy.
  */
-export function createRoute(useSource: () => RoutesSource): RouteFunction {
-    return ((name: string, params: Query = {}, absolute = false): string => {
+export function createRoute(useSource: () => RoutesSource, options: RouteOptions = {}): RouteFunction {
+    const location = options.location ?? (() => (globalThis as { window?: { location: { pathname: string } } }).window?.location.pathname ?? '');
+
+    return ((name?: string, given: Query = {}, absolute = false): string | RouteHelpers => {
         const source = useSource();
+        if (name === undefined) {
+            return helpers(source, location);
+        }
+
         const entry = source.routes[name];
         if (!entry) {
             throw new Error(`route '${name}' does not exist`);
         }
 
+        const params = withDefaults(entry.uris, given, options.defaults?.() ?? {});
         const uri = pick(name, entry.uris, params);
         const used = new Set<string>();
         let path = uri.replace(placeholders, (_whole, star: string, key: string, _optional, _offset) => {

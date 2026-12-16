@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createRoute, type RoutesSource } from './index.js';
 
 const source: RoutesSource = {
@@ -68,5 +68,94 @@ describe('route', () => {
         expect(live('a')).toBe('/one');
         current = { routes: { a: { uris: ['/two'], methods: ['GET'] } } };
         expect(live('a')).toBe('/two');
+    });
+});
+
+describe('default parameters', () => {
+    const localized = createRoute(() => source, { defaults: () => ({ language: 'de' }) });
+
+    it('fill a placeholder the caller left out', () => {
+        expect(localized('pages.legal')).toBe('/de/legal');
+    });
+
+    it('give way to the caller', () => {
+        expect(localized('pages.legal', { language: 'fr' })).toBe('/fr/legal');
+    });
+
+    it('are turned off with null', () => {
+        expect(localized('pages.legal', { language: null })).toBe('/legal');
+    });
+
+    it('never become query parameters', () => {
+        expect(localized('users.show', { user: 1 })).toBe('/users/1');
+    });
+});
+
+describe('route()', () => {
+    const at = (path: string) => createRoute(() => source, { location: () => path })();
+
+    it('names the route of the current location', () => {
+        expect(at('/').current()).toBe('home.show');
+        expect(at('/users/7').current()).toBe('users.show');
+        expect(at('/de/legal?x=1#top').current()).toBe('pages.legal');
+        expect(at('/legal/').current()).toBe('pages.legal');
+        expect(at('').current()).toBe('home.show');
+        expect(at('/nothing/here/at/all').current()).toBeUndefined();
+    });
+
+    it('matches optional placeholders and wildcards', () => {
+        expect(at('/archive').current()).toBe('archive.index');
+        expect(at('/archive/2026').current('archive.index', { year: 2026 })).toBe(true);
+        expect(at('/files/a/b/c.txt').current('files.show', { path: 'a/b/c.txt' })).toBe(true);
+    });
+
+    it('prefers the URI with the fewest placeholders', () => {
+        const overlapping = createRoute(
+            () => ({
+                routes: {
+                    'pages.show': { uris: ['/{page}'], methods: ['GET'] },
+                    'pages.about': { uris: ['/about'], methods: ['GET'] },
+                    'pages.other': { uris: ['/{other}'], methods: ['GET'] },
+                },
+            }),
+            { location: () => '/about' },
+        );
+
+        expect(overlapping().current()).toBe('pages.about');
+    });
+
+    it('matches names by pattern', () => {
+        expect(at('/users/7').current('users.*')).toBe(true);
+        expect(at('/users/7').current('posts.*')).toBe(false);
+        expect(at('/nothing/here/at/all').current('*')).toBe(false);
+    });
+
+    it('compares parameters decoded', () => {
+        expect(at('/users/a%20b').current('users.show', { user: 'a b' })).toBe(true);
+        expect(at('/users/%E0%A4%A').current('users.show', { user: '%E0%A4%A' })).toBe(true);
+        expect(at('/users/7').current('users.show', { user: 8 })).toBe(false);
+    });
+
+    it('matches placeholders inside a segment', () => {
+        const feeds = createRoute(() => ({ routes: { feed: { uris: ['/feed-{kind}.xml'], methods: ['GET'] } } }), {
+            location: () => '/feed-news.xml',
+        });
+
+        expect(feeds().current('feed', { kind: 'news' })).toBe(true);
+    });
+
+    it('tells whether a route exists', () => {
+        expect(at('/').has('users.show')).toBe(true);
+        expect(at('/').has('nope')).toBe(false);
+    });
+
+    it('uses the browser location by default', () => {
+        vi.stubGlobal('window', { location: { pathname: '/users/3' } });
+        expect(route().current()).toBe('users.show');
+        vi.unstubAllGlobals();
+    });
+
+    it('has no location outside the browser', () => {
+        expect(route().current()).toBe('home.show');
     });
 });

@@ -1991,8 +1991,10 @@ name = "laravel-rust-ziggy"
 version = "0.2.2"
 dependencies = [
  "laravel-rust",
+ "minijinja",
  "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
