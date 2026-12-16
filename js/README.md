@@ -39,3 +39,8 @@ export const route = createRoute(() => ({ url: usePage().props.appUrl, routes: r
 - A name with several URIs uses the one the parameters satisfy: `route('pages.legal')` is `/legal` and
   `route('pages.legal', { language: 'de' })` is `/de/legal`.
 - A missing required parameter or an unknown name throws, naming the route.
+
+## Credits
+
+The `route()` helper is modelled on [`ziggy-js`](https://www.npmjs.com/package/ziggy-js), the JavaScript half of
+[Ziggy](https://github.com/tighten/ziggy) by [Tighten](https://tighten.com) and contributors (MIT).

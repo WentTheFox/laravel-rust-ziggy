@@ -76,6 +76,19 @@ the package: [js/README.md](js/README.md).
 Conventional Commits drive [release-please](https://github.com/googleapis/release-please): the crate and the npm package
 share one version and are published together by `release.yml` through trusted publishing.
 
+## Credits
+
+The idea, the name and the developer experience come from [Ziggy](https://github.com/tighten/ziggy) by
+[Tighten](https://tighten.com) (Daniel Coulbourne, Jake Bathman, Matt Stauffer, Jacob Baker-Kretzmar and contributors), MIT
+licensed. This is a separate implementation for Laravel for Rust and is not affiliated with or endorsed by Tighten. If you use
+Laravel in PHP, use Ziggy.
+
+## A note to the Laravel team
+
+This is an independent community package, not affiliated with or endorsed by Laravel. If the Laravel maintainers would like
+the `laravel-rust-ziggy` name on crates.io, for a first-party package or for anything else, I will gladly hand it over. Just
+[open an issue](https://github.com/WentTheFox/laravel-rust-ziggy/issues).
+
 ## License
 
 MIT
