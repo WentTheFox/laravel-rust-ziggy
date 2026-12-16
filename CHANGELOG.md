@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.2.1...v0.2.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* credit the projects this package builds on ([7ffecb6](https://github.com/WentTheFox/laravel-rust-ziggy/commit/7ffecb6264d977327a2e6b3a79cbdd7ea8561801))
+
 ## [0.2.1](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.2.0...v0.2.1) (2026-12-16)
 
 
