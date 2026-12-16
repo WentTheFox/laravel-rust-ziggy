@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.1.0...v0.2.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* the `laravel` feature now needs laravel-rust 0.3; apps on 0.1 or 0.2 should stay on the previous release.
+
+### Features
+
+* require Laravel for Rust 0.3 ([ec76903](https://github.com/WentTheFox/laravel-rust-ziggy/commit/ec76903100e63f86c331037e885ca0cc6012b7c8))
+
 ## 0.1.0 (2026-12-02)
 
 
