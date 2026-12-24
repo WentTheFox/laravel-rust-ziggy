@@ -25,7 +25,7 @@ A handler registered on several URIs keeps all of them under one name.
 ## Rust
 
 ```toml
-laravel-rust-ziggy = { version = "0.3", features = ["laravel"] }
+laravel-rust-ziggy = { version = "0.4", features = ["laravel"] }
 ```
 
 Add the service provider in `src/app.rs`:
