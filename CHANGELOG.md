@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* the `laravel` feature now requires laravel-rust 0.5.
+
+### Features
+
+* support laravel-rust 0.5 ([12f4320](https://github.com/WentTheFox/laravel-rust-ziggy/commit/12f43205c3837c960aca14953f4f5e0017c1558c))
+
 ## [0.3.0](https://github.com/WentTheFox/laravel-rust-ziggy/compare/v0.2.2...v0.3.0) (2026-12-16)
 
 
